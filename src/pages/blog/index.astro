@@ -1,0 +1,21 @@
+---
+import Base from '@/layouts/Base.astro'
+import { Card } from '@/components/ui/card'
+import { getPosts, isoDate } from '@/lib/posts'
+import { brandCard } from '@/lib/styles'
+
+const posts = await getPosts()
+---
+
+<Base title="Blog" description="Blog posts by Hugo Ferrando Seage.">
+  <h1 class="sr-only">Blog</h1>
+  {
+    posts.map(post => (
+      <a href={`/blog/${post.id}`} class="block">
+        <Card className={`${brandCard} mb-5`}>
+          {post.data.title} | <time datetime={isoDate(post.data.date)}>{isoDate(post.data.date)}</time>
+        </Card>
+      </a>
+    ))
+  }
+</Base>

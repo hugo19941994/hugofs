@@ -1,0 +1,30 @@
+---
+import Base from '@/layouts/Base.astro'
+import { Card } from '@/components/ui/card'
+import GithubIcon from '@/assets/icons/github-fa.svg'
+import { projects } from '@/data/projects'
+import { brandCard } from '@/lib/styles'
+
+const linkClass = 'mx-[5px] inline-block p-[5px] leading-[5px] text-white'
+---
+
+<Base title="Projects" description="Side projects, emulators and university work by Hugo Ferrando Seage.">
+  <h1 class="sr-only">Projects</h1>
+  {
+    projects.map(project => (
+      <Card className={`${brandCard} mb-5`}>
+        <p>{project.kind}</p>
+        <h3 class="my-[1em] text-[1.17em] font-bold">{project.name}</h3>
+        {project.description.map(line => <p class="my-4">{line}</p>)}
+
+        {project.repo && (
+          <a class={linkClass} href={project.repo}>
+            <GithubIcon width={16} height={16} class="inline align-text-bottom text-black" /> source
+          </a>
+        )}
+        {project.website && <a class={linkClass} href={project.website}>website</a>}
+        {project.releases && <a class={linkClass} href={project.releases}>binary</a>}
+      </Card>
+    ))
+  }
+</Base>

@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content'
+import { ArrowLeft } from 'lucide-react'
+import Base from '@/layouts/Base.astro'
+import { Comments } from '@/components/Comments'
+import { Card } from '@/components/ui/card'
+import { GISCUS } from '@/config'
+import { getPosts, isoDate } from '@/lib/posts'
+import { paperCard } from '@/lib/styles'
+
+export async function getStaticPaths() {
+  const posts = await getPosts()
+  return posts.map(post => ({ params: { slug: post.id }, props: { post } }))
+}
+
+const { post } = Astro.props
+const { Content } = await render(post)
+
+const column = 'mx-auto max-w-[740px] px-5 max-[500px]:px-0'
+const commentsEnabled = Boolean(GISCUS.repoId && GISCUS.categoryId)
+---
+
+<Base title={post.data.title} description={post.data.description} profile={false}>
+  <Card className={`${paperCard} mx-auto max-w-[75%] max-[500px]:max-w-full`}>
+    <article>
+      <nav class={`${column} pt-2`}>
+        <a href="/blog" class="inline-flex items-center gap-1 text-sm text-black/50 transition-colors hover:text-black/80">
+          <ArrowLeft className="size-4" aria-hidden="true" /> All posts
+        </a>
+      </nav>
+
+      <h1 class="mx-auto max-w-[740px] px-5 text-center font-serif text-[64px] leading-tight max-[500px]:text-[44px]">
+        {post.data.title}
+      </h1>
+      <time class="mx-auto block max-w-[700px] text-right text-xs" datetime={isoDate(post.data.date)}>
+        {isoDate(post.data.date)}
+      </time>
+
+      <div class={`post-body ${column}`}>
+        <Content />
+      </div>
+    </article>
+
+    {
+      commentsEnabled && (
+        <section aria-label="Comments" class={`${column} mt-10 pb-4`}>
+          <div class="mb-8 border-t border-black/10" />
+          <Comments client:only="react" />
+        </section>
+      )
+    }
+  </Card>
+</Base>

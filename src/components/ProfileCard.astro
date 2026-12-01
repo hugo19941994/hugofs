@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets'
+import { Card } from '@/components/ui/card'
+import hugo from '@/assets/hugo.jpg'
+import GithubIcon from '@/assets/icons/github-fa.svg'
+import KeybaseIcon from '@/assets/icons/keybase-b.svg'
+import LinkedinIcon from '@/assets/icons/linkedin-fa.svg'
+import MailIcon from '@/assets/icons/mail-fa.svg'
+
+const socials = [
+  { href: 'mailto:me@hugofs.com', label: 'Mail me@hugofs.com', Icon: MailIcon },
+  { href: 'https://github.com/hugo19941994', label: 'Github profile', Icon: GithubIcon },
+  { href: 'https://es.linkedin.com/in/hugo-ferrando-seage', label: 'LinkedIn profile', Icon: LinkedinIcon },
+  { href: 'https://keybase.io/hugo19941994', label: 'Keybase profile', Icon: KeybaseIcon },
+]
+---
+
+<Card className="block gap-0 rounded-[2px] bg-surface p-5 py-5 text-[16px] text-white shadow-elev ring-0">
+  <div class="m-2.5 text-center">
+    <Image src={hugo} alt="Photo of Hugo" width={400} height={400} class="inline max-w-full rounded-full" />
+  </div>
+
+  <div class="text-center">
+    <h1 class="text-[2em] font-bold">I'm Hugo</h1>
+    <h2 class="text-[1.5em] font-bold">Ferrando Seage</h2>
+
+    <div class="flex flex-wrap justify-around p-2.5">
+      {
+        socials.map(({ href, label, Icon }) => (
+          <a href={href} aria-label={label}>
+            <Icon width={30} height={30} />
+          </a>
+        ))
+      }
+    </div>
+
+    <div>
+      <a href="https://hugo19941994.github.io/cv/eng.pdf">résumé</a>{' | '}<a
+        href="https://hugo19941994.github.io/cv/esp.pdf">currículum</a
+      >
+    </div>
+  </div>
+</Card>
