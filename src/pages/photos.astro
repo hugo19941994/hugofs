@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '@/layouts/Base.astro'
+import { PhotoMap } from '@/components/PhotoMap'
+import { Card } from '@/components/ui/card'
+import { photoUrl } from '@/config'
+import { brandCard, mapCard } from '@/lib/styles'
+
+const albums = await getCollection('albums')
+const hasMaps = albums.some(({ data }) => data.center)
+const fileName = (key: string) => key.split('/').pop()?.replace(/\.[^.]+$/, '') ?? key
+---
+
+<Base title="Photos" description="Travel photography by Hugo Ferrando Seage.">
+  <h1 class="sr-only">Photos</h1>
+  {albums.length === 0 && <Card className={brandCard}>No albums yet.</Card>}
+  {
+    albums.map(({ data: album }) => (
+      <Card className={`${mapCard} mb-5`}>
+        {album.center && (
+          <div class="h-[130px] rounded-t-[2px] bg-black">
+            <PhotoMap client:only="react" points={album.heat} center={album.center} />
+          </div>
+        )}
+        <div class="p-6">
+          <h2 class="mb-4 text-center">{album.title}</h2>
+          <div class="columns-1 gap-[15px] min-[890px]:columns-2 min-[1200px]:columns-3">
+            {album.photos.map(key => (
+              <a href={photoUrl(key, 'large')} class="mb-5 block break-inside-avoid">
+                <img
+                  src={photoUrl(key, 'thumb')}
+                  alt={`${album.title}: ${fileName(key)}`}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full cursor-zoom-in rounded-[2px]"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      </Card>
+    ))
+  }
+  {
+    hasMaps && (
+      <p class="text-center text-xs text-muted-foreground">
+        Maps © <a class="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors ©{' '}
+        <a class="underline" href="https://carto.com/attributions">CARTO</a>
+      </p>
+    )
+  }
+</Base>

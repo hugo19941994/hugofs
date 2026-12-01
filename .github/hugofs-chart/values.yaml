@@ -1,8 +1,0 @@
-image:
-  pullPolicy: Always
-  # Overrides the image tag whose default is the chart appVersion.
-  tag: "latest"
-
-hosts:
-  - hugofs.com
-  - www.hugofs.com

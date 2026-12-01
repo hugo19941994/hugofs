@@ -1,0 +1,104 @@
+name: build
+
+# Pull requests: type-check and build the site.
+# main (and manual runs, e.g. after uploading a photo album to R2): also build and push
+# ghcr.io/hugo19941994/hugofs:latest. Deployment happens in hugo19941994/reef: Renovate
+# opens a digest bump, it's automerged once reef's checks pass, and Flux rolls it out.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  # Superseded PR runs can stop; never interrupt a push to the registry
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  PUBLISH: ${{ github.event_name != 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npx astro check
+
+      # Built here rather than in Docker so the R2 credentials (read-only, used to list
+      # the photo albums) never enter the image. Fork PRs get no secrets: the photos page
+      # then builds empty, which is fine for a check.
+      - name: Build site
+        run: npm run build
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
+      - if: env.PUBLISH == 'true'
+        uses: docker/setup-qemu-action@v4
+
+      - if: env.PUBLISH == 'true'
+        uses: docker/setup-buildx-action@v4
+
+      - if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # latest (what reef tracks by digest) + sha-<short> for traceability, plus OCI
+      # labels; org.opencontainers.image.source links the package to this repo.
+      - if: env.PUBLISH == 'true'
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest
+            type=sha
+          labels: |
+            org.opencontainers.image.title=hugofs
+            org.opencontainers.image.description=hugofs.com static site served by nginx
+
+      - if: env.PUBLISH == 'true'
+        name: Build and push image
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          # octo (reef) is aarch64; amd64 for running it locally
+          platforms: linux/amd64,linux/arm64
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          push: true
+
+      - if: env.PUBLISH == 'true'
+        name: Summary
+        run: |
+          {
+            echo "Pushed \`${IMAGE}:latest\`"
+            echo
+            echo "Digest: \`${{ steps.push.outputs.digest }}\`"
+            echo
+            echo "Renovate will open a digest bump in [hugo19941994/reef](https://github.com/hugo19941994/reef)."
+          } >> "$GITHUB_STEP_SUMMARY"

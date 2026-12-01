@@ -1,0 +1,27 @@
+---
+const links = [
+  { href: '/', label: 'home' },
+  { href: '/projects', label: 'projects' },
+  { href: '/blog', label: 'blog' },
+  { href: '/photos', label: 'photos' },
+]
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/'
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`))
+---
+
+<header>
+  <nav class="mt-2.5 flex min-h-10 flex-wrap justify-center">
+    {
+      links.map(({ href, label }) => (
+        <a
+          href={href}
+          aria-current={isActive(href) ? 'page' : undefined}
+          class="mx-[5px] flex items-center p-[5px] text-[13.333px] leading-[5px] text-white"
+        >
+          {label}
+        </a>
+      ))
+    }
+  </nav>
+</header>

@@ -1,0 +1,12 @@
+---
+import Base from '@/layouts/Base.astro'
+import { Card } from '@/components/ui/card'
+import { brandCard } from '@/lib/styles'
+---
+
+<Base title="Not found">
+  <Card className={brandCard}>
+    <h1 class="text-[2em] font-bold">404</h1>
+    <p class="mt-4">This page doesn't exist. <a class="text-[#303030]" href="/">Go home</a>.</p>
+  </Card>
+</Base>
